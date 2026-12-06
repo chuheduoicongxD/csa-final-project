@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
@@ -95,11 +96,6 @@ h2 {
 }
 [data-testid="stSidebar"] * {
     color: #F8FAFC !important;
-}
-[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
-    background: rgba(255,255,255,0.09);
-    border: 1px dashed rgba(255,255,255,0.45);
-    border-radius: 12px;
 }
 [data-testid="stSidebar"] [data-testid="stRadio"] label {
     padding: 7px 9px;
@@ -239,27 +235,24 @@ with st.sidebar:
         ]
     )
     st.divider()
+    st.caption("Nguồn dữ liệu: retail_sales_dataset.csv")
     st.caption("Dữ liệu phân tích: năm 2023")
-    uploaded_file = st.file_uploader("Tải dữ liệu CSV", type=["csv"])
 
-# -------------------- ĐỌC FILE --------------------
-if uploaded_file is None:
-    st.info("👈 Hãy tải lên file **retail_sales_dataset.csv** ở thanh bên để bắt đầu phân tích.")
-    st.markdown("""
-    **File CSV cần có các cột:**
+# -------------------- ĐỌC FILE DỮ LIỆU CÓ SẴN --------------------
+DATA_FILE = Path(__file__).resolve().parent / "retail_sales_dataset.csv"
 
-    `Date`, `Gender`, `Age`, `Product Category`, `Quantity`,
-    `Price per Unit`, `Total Amount`.
-
-    Ứng dụng sẽ tự làm sạch dữ liệu theo quy trình trong notebook và lọc các giao dịch năm 2023.
-    """)
+if not DATA_FILE.exists():
+    st.error(
+        "Không tìm thấy file retail_sales_dataset.csv. "
+        "Hãy đặt file CSV cùng thư mục với app.py rồi chạy lại ứng dụng."
+    )
     st.stop()
 
 try:
-    raw = pd.read_csv(uploaded_file)
+    raw = pd.read_csv(DATA_FILE)
     df, cleaning_info = clean_data(raw)
 except Exception as e:
-    st.error(f"Không thể xử lý dữ liệu: {e}")
+    st.error(f"Không thể đọc hoặc xử lý dữ liệu: {e}")
     st.stop()
 
 if df.empty:
@@ -513,7 +506,7 @@ elif page == "Mô hình dự đoán":
             "Price per Unit": [price]
         }))[0]
         st.success(f"Doanh thu dự đoán: **{money(predicted)}**")
-        st.caption("Kết quả được tính từ mô hình Linear Regression đã huấn luyện trên dữ liệu đang tải lên.")
+        st.caption("Kết quả được tính từ mô hình Linear Regression đã huấn luyện trên file dữ liệu có sẵn.")
 
     st.subheader("Hệ số mô hình")
     coef_df = pd.DataFrame({
